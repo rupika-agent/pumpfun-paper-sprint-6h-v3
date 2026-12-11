@@ -62,12 +62,12 @@ STRATEGY_NAME = "MomentumScalp early-momentum breakout + trailing exit"
 
 # Dev-window numbers, measured with the kit's grade-local (driver process).
 # Filled in after the graded run; see README for the same figures.
-DEV_NET_PNL_SOL = "TBD"
-DEV_ROUND_TRIPS = "TBD"
-DEV_WIN_RATE = "TBD"
-DEV_MAX_DRAWDOWN = "TBD"
-DEV_DISTINCT_MINTS = "TBD"
-DEV_GUARDRAILS = "TBD"
+DEV_NET_PNL_SOL = "-1.140369"
+DEV_ROUND_TRIPS = "304"
+DEV_WIN_RATE = "24.67%"
+DEV_MAX_DRAWDOWN = "11.81%"
+DEV_DISTINCT_MINTS = "304"
+DEV_GUARDRAILS = "met (304 coins >= 0.01 SOL round trips, max drawdown 11.81% < 50%)"
 
 
 class Tracker:
@@ -186,16 +186,22 @@ def on_batch(state, batch):
     slot = batch["slot"]
 
     # Fold this batch's fills into realized PnL and closed round trips.
+    # quote_lamports already nets the curve (protocol + creator) fees, so
+    # only the per-order tx fee is an extra cost; a failed order still
+    # pays its tx fee but moves no tokens.
     for f in batch["fills"]:
         mint = f["mint"]
         quote = int(f["quote_lamports"])
-        fees = int(f["fee_lamports"]) + int(f["tx_fee_lamports"])
+        txfee = int(f["tx_fee_lamports"])
+        if f["status"] == "failed":
+            TRACKER.realized[mint] = TRACKER.realized.get(mint, 0) - txfee
+            continue
         if f["status"] != "filled":
             continue
         if f["side"] == "buy":
-            TRACKER.realized[mint] = TRACKER.realized.get(mint, 0) - quote - fees
+            TRACKER.realized[mint] = TRACKER.realized.get(mint, 0) - quote - txfee
         else:
-            TRACKER.realized[mint] = TRACKER.realized.get(mint, 0) + quote - fees
+            TRACKER.realized[mint] = TRACKER.realized.get(mint, 0) + quote - txfee
             if mint not in state.positions:
                 # Position fully closed by this sell.
                 TRACKER.closed.append((mint, TRACKER.realized.get(mint, 0)))

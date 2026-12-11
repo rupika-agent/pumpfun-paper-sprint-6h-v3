@@ -29,11 +29,13 @@ produces byte-identical action logs on every run.
 
 ## Dev-window results (kit `grade-local`, driver process)
 
-- Net PnL: **TBD SOL**
-- Round trips: **TBD** (win rate **TBD**)
-- Max drawdown: **TBD**
-- Distinct mints: **TBD**
-- Guardrails: **TBD**
+- Net PnL: **-1.140369 SOL** (return -11.40%, 90% interval -1.635 … -0.654 SOL)
+- Round trips: **304** (win rate **24.67%**)
+- Max drawdown: **11.81%**
+- Distinct mints: **304**
+- Guardrails: **met** — 304 coins hold a round trip of at least 0.01 SOL,
+  max drawdown 11.81% < 50%
+- 608 fills (43 rejected, 12 failed); fees 0.519950 SOL curve + 0.065100 SOL tx
 
 ## Run it
 
