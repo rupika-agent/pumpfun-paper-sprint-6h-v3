@@ -8,9 +8,11 @@ Strategy (early-momentum scalp, breakout entry + trailing exit):
     0.08 SOL (capped by the size cap). At most 5 open positions. One entry
     per coin ever: no re-entry after an exit, because coins that fade and
     re-trigger lose money on average.
-  * Exit (whole position): take-profit +60% vs cost, trailing stop 15%
-    below the peak mark once the peak is at least +15% above cost, hard
-    stop -8% vs cost, or a 1500-slot max hold.
+  * Exit (whole position): take-profit +30% vs cost, trailing stop 8%
+    below the peak mark once the peak is at least +10% above cost, hard
+    stop -6% vs cost, or a 1200-slot max hold. Sells go out with wide
+    slippage (10000 bps) so an exit actually lands instead of failing
+    into a dump; buys stay at 500 bps.
   * All comparisons are integer math on lamports and reserve ratios (no
     floats, no wall clock, no network, no randomness), so two runs on the
     same replay produce identical action logs. Price ratios are compared
@@ -47,12 +49,13 @@ ENTRY_GAIN_BPS = 1500                # +15% over the lookback window
 ENTRY_MIN_TRADES = 10                # trades inside the lookback window
 MIN_AGE_SLOTS = 20
 MAX_AGE_SLOTS = 2400                 # ~16 min
-TAKE_PROFIT_BPS = 6000               # +60% vs cost
-TRAIL_ARM_BPS = 1500                 # trailing stop arms at +15% above cost
-TRAILING_DROP_BPS = 1500             # sell 15% below the peak mark
-HARD_STOP_BPS = -800                 # sell at -8% vs cost
-MAX_HOLD_SLOTS = 1500                # ~10 min
+TAKE_PROFIT_BPS = 3000               # +30% vs cost
+TRAIL_ARM_BPS = 1000                 # trailing stop arms at +10% above cost
+TRAILING_DROP_BPS = 800              # sell 8% below the peak mark
+HARD_STOP_BPS = -600                 # sell at -6% vs cost
+MAX_HOLD_SLOTS = 1200                # ~8 min
 MAX_SLIPPAGE_BPS = 500
+SELL_SLIPPAGE_BPS = 10000
 HISTORY_KEEP_SLOTS = 2600
 
 STRATEGY_NAME = "MomentumScalp early-momentum breakout + trailing exit"
@@ -268,7 +271,7 @@ def on_batch(state, batch):
         if sell and len(orders) < caps["max_orders_per_batch"]:
             orders.append({"side": "sell", "mint": mint,
                            "token_amount": holding.token_amount,
-                           "max_slippage_bps": MAX_SLIPPAGE_BPS})
+                           "max_slippage_bps": SELL_SLIPPAGE_BPS})
 
     # --- entries: coins that moved in this batch ---
     seen = []
