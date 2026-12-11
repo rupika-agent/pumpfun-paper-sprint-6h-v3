@@ -151,8 +151,8 @@ def _entry_lines(net_pnl, final_cash, start_cash, n, wins, win_rate_bps,
         "Entry: price +15% over 120 slots with >=10 trades, age 20..2400 slots, "
         "buy 0.08 SOL (min 0.01 SOL, capped at 1% of real quote reserves); "
         "one entry per coin, no re-entry",
-        "Exit: take-profit +60%, trailing stop -15% from peak (armed at +15%), "
-        "hard stop -8%, max hold 1500 slots",
+        "Exit: take-profit +30%, trailing stop -8% from peak (armed at +10%), "
+        "hard stop -6%, max hold 1200 slots",
         "Max open positions: 5; slippage: 500 bps; deterministic (integer math, "
         "no clock, no network, no randomness)",
         "Net PnL (SOL): %.6f" % pnl_sol,
