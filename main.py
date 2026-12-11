@@ -87,6 +87,8 @@ class Tracker:
         self.realized = {}
         # Closed round trips: (mint, pnl_lamports).
         self.closed = []
+        # Mints with at least one filled buy (the scorer's distinct-mints basis).
+        self.filled_mints = set()
         # Equity tracking for max drawdown.
         self.start_cash = 0
         self.peak_equity = 0
@@ -199,6 +201,7 @@ def on_batch(state, batch):
         if f["status"] != "filled":
             continue
         if f["side"] == "buy":
+            TRACKER.filled_mints.add(mint)
             TRACKER.realized[mint] = TRACKER.realized.get(mint, 0) - quote - txfee
         else:
             TRACKER.realized[mint] = TRACKER.realized.get(mint, 0) + quote - txfee
@@ -332,8 +335,7 @@ def on_done(state, done):
     n = len(TRACKER.closed)
     wins = sum(1 for _, pnl in TRACKER.closed if pnl > 0)
     win_rate_bps = wins * 10_000 // n if n else 0
-    distinct = len({m for m, _ in TRACKER.closed} |
-                   {m for m in TRACKER.realized if TRACKER.realized[m] != 0})
+    distinct = len(TRACKER.filled_mints)
     lines = _entry_lines(net_pnl, state.cash,
                          int(state.hello["capital"]["lamports"]),
                          n, wins, win_rate_bps, TRACKER.max_dd_bps,
