@@ -2,8 +2,8 @@
 
 Strategy (early-momentum scalp, breakout entry + trailing exit):
 
-  * Entry: a coin whose price rose at least +25% over the last 120 slots,
-    with at least 12 trades inside that window, aged 20..2400 slots since
+  * Entry: a coin whose price rose at least +15% over the last 120 slots,
+    with at least 10 trades inside that window, aged 20..2400 slots since
     creation, and whose per-mint size cap allows a >= 0.01 SOL buy. Buy
     0.08 SOL (capped by the size cap). At most 5 open positions. One entry
     per coin ever: no re-entry after an exit, because coins that fade and
@@ -45,8 +45,8 @@ SOL = makefun_bot.LAMPORTS_PER_SOL
 STAKE_LAMPORTS = 80_000_000          # 0.08 SOL per buy
 MIN_BUY_LAMPORTS = 10_000_000        # 0.01 SOL: guardrail floor per round trip
 ENTRY_WINDOW_SLOTS = 120             # momentum lookback
-ENTRY_GAIN_BPS = 2500                # +25% over the lookback window
-ENTRY_MIN_TRADES = 12                # trades inside the lookback window
+ENTRY_GAIN_BPS = 1500                # +15% over the lookback window
+ENTRY_MIN_TRADES = 10                # trades inside the lookback window
 MIN_AGE_SLOTS = 20
 MAX_AGE_SLOTS = 2400                 # ~16 min
 TAKE_PROFIT_BPS = 3000               # +30% vs cost
@@ -148,7 +148,7 @@ def _entry_lines(net_pnl, final_cash, start_cash, n, wins, win_rate_bps,
     pnl_sol = net_pnl / SOL
     return [
         "Strategy: " + STRATEGY_NAME,
-        "Entry: price +25% over 120 slots with >=12 trades, age 20..2400 slots, "
+        "Entry: price +15% over 120 slots with >=10 trades, age 20..2400 slots, "
         "buy 0.08 SOL (min 0.01 SOL, capped at 1% of real quote reserves); "
         "one entry per coin, no re-entry",
         "Exit: take-profit +30%, trailing stop -8% from peak (armed at +10%), "
